@@ -56,5 +56,6 @@ var Store = (function () {
     // which version to go on with, after a clash
     async choose(left) { if (left) await put(left); unstash(); },
     // Forgotten passcode: this device forgets the sign-in and its copy, and Microsoft must ask for the password (or passkey) again.
-    forget() { if (TRIAL) return; OneDrive.signOut(); localStorage.removeItem(COPY); localStorage.setItem(STRICT, "1"); }, age: () => TRIAL ? 0 : OneDrive.age(), reset: () => local("DELETE"), on: f => state = f };
+    forget() { if (TRIAL) return; OneDrive.signOut(); localStorage.removeItem(COPY); localStorage.setItem(STRICT, "1"); }, age: () => TRIAL ? 0 : OneDrive.age(), async wipe() { await chain; const l = (await OneDrive.list("So chi")).filter(f => f.file && (f.name === "sochi.json" || /^sao luu .+\.json$/.test(f.name))).sort((a, b) => (a.name === "sochi.json") - (b.name === "sochi.json"));
+      stopped = true; for (const f of l) try { await OneDrive.remove(f.id); } catch (e) { if (e.status !== 404) throw e; } tag = null; [COPY, LEFT, "sochi-day"].forEach(k => localStorage.removeItem(k)); }, on: f => state = f };
 })();
